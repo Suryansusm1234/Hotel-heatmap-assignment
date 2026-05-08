@@ -13,7 +13,6 @@ const HEATMAP = {
 };
 
 function DayCell({ date, occupancyCount, isCurrentMonth, isSelected, isToday, onMouseDown, onMouseEnter }) {
-  const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const colors = isCurrentMonth ? HEATMAP[occupancyCount] : null;
   const bgColor = isCurrentMonth ? colors.bg : '#cfdaf2';
   const textColor = isCurrentMonth ? colors.text : '#727785';
@@ -21,7 +20,7 @@ function DayCell({ date, occupancyCount, isCurrentMonth, isSelected, isToday, on
   return (
     <div
       className="relative"
-      data-date={dateKey}
+      data-date={date}
       style={{
         minHeight: '100px',
         backgroundColor: bgColor,

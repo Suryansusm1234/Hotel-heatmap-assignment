@@ -1,6 +1,12 @@
+import { useState } from 'react';
 import { HeatmapLegend } from './HeatmapLegend.jsx';
-
-function CalendarHeader() {
+import { useAppContext } from '../../context/AppContext.jsx';
+import { getMonthLabel } from '../../utils/dateUtils.js';
+function CalendarHeader({date}) {
+  const { state, dispatch } = useAppContext();
+  console.log(state.currentMonth);
+  
+  const { monthName, year } = getMonthLabel(state.currentMonth);
   return (
     <div
       className="flex items-center justify-between"
@@ -10,7 +16,7 @@ function CalendarHeader() {
       }}
     >
       {/* Left side */}
-      <div className="flex items-center" style={{ gap: '12px' }}>
+      <div className="flex items-center gap-3" >
         <h2
           style={{
             fontSize: '18px',
@@ -19,7 +25,7 @@ function CalendarHeader() {
             margin: 0,
           }}
         >
-          February 2026
+          {monthName} {year}
         </h2>
 
         {/* Prev/Next grouped buttons */}
@@ -34,7 +40,7 @@ function CalendarHeader() {
               cursor: 'pointer',
               borderRight: '1px solid #c2c6d6',
             }}
-          >
+          onClick={() => dispatch({ type: 'NAVIGATE_MONTH', payload: 'prev' })}>
             <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#424754' }}>
               chevron_left
             </span>
@@ -48,7 +54,7 @@ function CalendarHeader() {
               backgroundColor: 'transparent',
               cursor: 'pointer',
             }}
-          >
+          onClick={() => dispatch({ type: 'NAVIGATE_MONTH', payload: 'next' })}>
             <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#424754' }}>
               chevron_right
             </span>
@@ -68,7 +74,7 @@ function CalendarHeader() {
             color: '#424754',
             cursor: 'pointer',
           }}
-        >
+        onClick={() => dispatch({ type: 'NAVIGATE_MONTH', payload: 'today' })}>
           Today
         </button>
       </div>
