@@ -1,3 +1,6 @@
+import { useAppContext } from "../context/AppContext";
+import { revenueStats, occupancyStats, longeststay, mostbookedRoom } from "../utils/statsCal";
+
 function StatCard({ label, icon, value, trend }) {
   return (
     <div
@@ -9,7 +12,6 @@ function StatCard({ label, icon, value, trend }) {
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
       }}
     >
-      {/* Top row: label + icon */}
       <div className="flex items-center justify-between mb-2">
         <span
           className="uppercase"
@@ -30,7 +32,6 @@ function StatCard({ label, icon, value, trend }) {
         </span>
       </div>
 
-      {/* Value */}
       <div
         className="font-semibold"
         style={{
@@ -42,7 +43,6 @@ function StatCard({ label, icon, value, trend }) {
         {value}
       </div>
 
-      {/* Trend line */}
       <div className="flex items-center gap-1 mt-2">
         <span
           className="material-symbols-outlined"
@@ -65,21 +65,37 @@ function StatCard({ label, icon, value, trend }) {
 }
 
 export default function StatsStrip() {
+  const { state } = useAppContext();
+  const year = state.currentMonth.getFullYear();
+  const month = state.currentMonth.getMonth();
+
+  const rev = revenueStats(state.bookings, year, month);
+  const occRate = occupancyStats(state.bookings, year, month);
+  const longStay = longeststay(state.bookings, year, month);
+  const topRoom = mostbookedRoom(state.bookings, year, month);
+
+  const revFormatted = '₹' + rev.monthRevenue.toLocaleString('en-IN');
+  const revTrendIcon = rev.perTred > 0 ? 'trending_up' : rev.perTred < 0 ? 'trending_down' : 'remove';
+  const revTrendColor = rev.perTred > 0 ? '#166534' : rev.perTred < 0 ? '#991b1b' : '#424754';
+  const revTrendLabel = rev.perTred === 0
+    ? 'No change vs last month'
+    : `${Math.abs(rev.perTred).toFixed(1)}% ${rev.perTred > 0 ? 'vs last month' : 'vs last month'}`;
+
   const cards = [
     {
       label: 'Total Revenue',
       icon: 'payments',
-      value: '₹1,42,850',
+      value: revFormatted,
       trend: {
-        icon: 'trending_up',
-        label: '12.5% vs last month',
-        color: '#166534',
+        icon: revTrendIcon,
+        label: revTrendLabel,
+        color: revTrendColor,
       },
     },
     {
       label: 'Avg Occupancy',
       icon: 'bedroom_parent',
-      value: '84.2%',
+      value: occRate.toFixed(1) + '%',
       trend: {
         icon: 'remove',
         label: 'Stable performance',
@@ -89,20 +105,20 @@ export default function StatsStrip() {
     {
       label: 'Longest Stay',
       icon: 'event_repeat',
-      value: '14 Nights',
+      value: longStay ? `${longStay.nights} Nights` : '—',
       trend: {
         icon: 'person',
-        label: 'Guest: Sarah Jenkins',
+        label: longStay ? `Guest: ${longStay.guestName}` : 'No bookings',
         color: '#424754',
       },
     },
     {
       label: 'Most Booked Room',
       icon: 'star',
-      value: 'Suite 402',
+      value: topRoom ? `Room ${topRoom}` : '—',
       trend: {
         icon: 'visibility',
-        label: 'High demand this week',
+        label: topRoom ? 'High demand this month' : 'No bookings',
         color: '#0058be',
       },
     },
