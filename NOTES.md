@@ -160,7 +160,7 @@ This is especially important for the heatmap — if two staff members are lookin
 
 ---
 
-**Why These Choices Genuinely Take More Than 7 Days**
+**Why These Choices Genuinely Take More Than 5 Days**
 
 Getting authentication right — not just working but secure — takes time. httpOnly cookies, refresh token rotation, CSRF protection, rate limiting on the login endpoint, secure password hashing with bcrypt and proper salt rounds — each of these is a decision with security implications.
 
