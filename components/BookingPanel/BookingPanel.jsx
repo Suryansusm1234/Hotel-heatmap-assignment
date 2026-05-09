@@ -1,51 +1,26 @@
 import { BookingCard } from './BookingCard.jsx';
-
-const MOCK_BOOKINGS = [
-  {
-    id: 'BK1001',
-    guestName: 'Robert Robertson',
-    roomNumber: '402',
-    roomType: 'Suite',
-    checkIn: '2026-02-10',
-    checkOut: '2026-02-13',
-    nights: 3,
-    guests: 2,
-    status: 'confirmed',
-    source: 'Direct',
-    totalAmount: 120000,
-    checkInDisplay: 'Feb 10 – Feb 13',
-  },
-  {
-    id: 'BK1002',
-    guestName: 'Alice Cooper',
-    roomNumber: '101',
-    roomType: 'Standard',
-    checkIn: '2026-02-11',
-    checkOut: '2026-02-12',
-    nights: 1,
-    guests: 1,
-    status: 'pending',
-    source: 'Expedia',
-    totalAmount: 15000,
-    checkInDisplay: 'Feb 11 – Feb 12',
-  },
-  {
-    id: 'BK1003',
-    guestName: 'Michael Scott',
-    roomNumber: '205',
-    roomType: 'Deluxe',
-    checkIn: '2026-02-12',
-    checkOut: '2026-02-14',
-    nights: 2,
-    guests: 2,
-    status: 'confirmed',
-    source: 'Booking.com',
-    totalAmount: 45000,
-    checkInDisplay: 'Feb 12 – Feb 14',
-  },
-  ];
+import { useAppContext } from '../../context/AppContext.jsx';
+import { getBookingsInRange, formatShortDate, parseLocalDate, isSameDay } from '../../utils/dateUtils.js';
+import { bookingsToCSV, downloadCSV } from '../../utils/BookingToCSV.js';
 
 function BookingPanel() {
+  const { state, dispatch } = useAppContext();
+  const { selection, bookings } = state;
+  const panelBookings = selection
+    ? getBookingsInRange(bookings, selection.start, selection.end)
+    : [];
+  const totalRoomNights = panelBookings.reduce(
+    (sum, b) => sum + Math.round((parseLocalDate(b.checkOut) - parseLocalDate(b.checkIn)) / (1000 * 60 * 60 * 24)),
+    0
+  );
+  function title(){
+    if (!selection) return 'No dates selected';
+    if (isSameDay(selection.start, selection.end)) {
+      return `Bookings for ${formatShortDate(selection.start)}`;
+    }
+    return `Bookings for ${formatShortDate(selection.start)} – ${formatShortDate(selection.end)}`;
+  }
+  const res = title()
   return (
     <div
       className="flex flex-col"
@@ -55,8 +30,7 @@ function BookingPanel() {
         borderRadius: '8px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
         height: '100%',
-        minHeight: '600px',
-      }}
+        maxHeight: 'calc(100vh - 200px)',      }}
     >
       {/* Section 1 — Panel Header */}
       <div style={{ padding: '16px', borderBottom: '1px solid #c2c6d6' }}>
@@ -68,17 +42,19 @@ function BookingPanel() {
             margin: 0,
           }}
         >
-          Bookings for Feb 10 – Feb 14
+          {res}
         </h3>
-        <p
-          style={{
-            fontSize: '12px',
-            color: '#424754',
-            margin: '4px 0 0 0',
-          }}
-        >
-          5 bookings · 12 total room nights
-        </p>
+        {selection && (
+          <p
+            style={{
+              fontSize: '12px',
+              color: '#424754',
+              margin: '4px 0 0 0',
+            }}
+          >
+            {panelBookings.length} booking{panelBookings.length !== 1 ? 's' : ''} · {totalRoomNights} total room night{totalRoomNights !== 1 ? 's' : ''}
+          </p>
+        )}
         <div className="flex" style={{ gap: '8px', marginTop: '12px' }}>
           <button
             className="flex items-center"
@@ -93,6 +69,7 @@ function BookingPanel() {
               cursor: 'pointer',
               gap: '4px',
             }}
+            onClick={() => dispatch({ type: 'CLEAR_SELECTION' })}
           >
             <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
               close
@@ -109,8 +86,14 @@ function BookingPanel() {
               fontWeight: 600,
               color: '#424754',
               backgroundColor: '#f0f3ff',
-              cursor: 'pointer',
+              cursor: panelBookings.length === 0 ? 'not-allowed' : 'pointer',
               gap: '4px',
+              disabled: panelBookings.length === 0,
+            }}
+            onClick={() => {
+              if (panelBookings.length === 0) return;
+              const csvString = bookingsToCSV(panelBookings);
+              downloadCSV(csvString, `bookings_${formatShortDate(selection.start)}_to_${formatShortDate(selection.end)}.csv`);
             }}
           >
             <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
@@ -127,46 +110,33 @@ function BookingPanel() {
         style={{
           overflowY: 'auto',
           flexGrow: 1,
+          minHeight: 0,
           padding: '16px',
           gap: '12px',
         }}
       >
-        {MOCK_BOOKINGS.map((booking) => (
-          <BookingCard key={booking.id} booking={booking} />
-        ))}
+        {panelBookings.length === 0 ? (
+          <div
+            className="flex flex-col items-center justify-center"
+            style={{ padding: '40px 0', color: '#727785' }}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: '48px', color: '#c2c6d6' }}>
+              calendar_today
+            </span>
+            <p style={{ fontSize: '14px', color: '#424754', marginTop: '12px' }}>
+              {selection ? 'No confirmed bookings in this range' : 'No dates selected'}
+            </p>
+            <p style={{ fontSize: '12px', color: '#727785', marginTop: '4px' }}>
+              {selection ? 'Try selecting a different range' : 'Click or drag on the calendar to see bookings'}
+            </p>
+          </div>
+        ) : (
+          panelBookings.map((booking) => (
+            <BookingCard key={booking.id} booking={booking} />
+          ))
+        )}
       </div>
-
-      {/* Section 3 — Bottom action button */}
-      <div
-        style={{
-          padding: '16px',
-          borderTop: '1px solid #c2c6d6',
-          backgroundColor: '#ffffff',
-        }}
-      >
-        <button
-          className="flex items-center justify-center w-full"
-          style={{
-            backgroundColor: '#0058be',
-            color: '#ffffff',
-            borderRadius: '8px',
-            padding: '12px',
-            fontSize: '12px',
-            fontWeight: 600,
-            border: 'none',
-            cursor: 'pointer',
-            gap: '6px',
-            transition: 'opacity 0.15s',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-          onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>
-            add_circle
-          </span>
-          Create New Booking
-        </button>
-      </div>
+      
     </div>
   );
 }
