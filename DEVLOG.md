@@ -66,6 +66,8 @@ Refinements made:
 - Disabled profile and settings icons in navbar with tooltip — they are intentional placeholders for a production authentication system
 - Added all bookings table with pagination at the bottom of the page
 - Verified the inclusive exclusive checkout convention across multiple test cases
+- Reconsidered the search highlighting requirement from the assignment. The spec suggested highlighting matching dates on the calendar while searching. After evaluating the actual UX decided this created too much visual noise during typing. Replaced with a click-to-reveal detail card pattern — results list on typing, full booking detail view on click, back button to return. This felt more aligned with how a front desk person actually uses a search tool under time pressure.
+- Added skeleton loading
 - Wrote README.md, NOTES.md, and DEVLOG.md
 
 Bugs caught and fixed on day 3:
