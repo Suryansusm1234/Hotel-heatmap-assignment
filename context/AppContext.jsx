@@ -4,7 +4,7 @@ import { createContext, useContext, useReducer,useEffect } from 'react';
 
 const initialState = {
   bookings: [],
-  loadingState: 'idle', // 'idle' | 'loading' | 'success' | 'error'
+  loadingState: 'idle',
   error: null,
   filters: {
     status: 'all',

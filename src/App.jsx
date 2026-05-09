@@ -2,6 +2,7 @@ import Navbar from '../components/navbar.jsx';
 import StatsStrip from '../components/StatsStrip.jsx';
 import { CalendarGrid } from '../components/Calendar/CalendarGrid.jsx';
 import { BookingPanel } from '../components/BookingPanel/BookingPanel.jsx';
+import AllTransactions from '../components/Alltransaction/alltransactions.jsx'
 
 const App = () => {
   return (
@@ -13,6 +14,10 @@ const App = () => {
           <CalendarGrid />
           <BookingPanel />
         </div>
+        <div className='mt-4'>
+           <AllTransactions />
+        </div>
+       
       </div>
     </>
   );

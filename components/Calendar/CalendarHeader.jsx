@@ -1,10 +1,8 @@
-import { useState } from 'react';
 import { HeatmapLegend } from './HeatmapLegend.jsx';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { getMonthLabel } from '../../utils/dateUtils.js';
-function CalendarHeader({date}) {
+function CalendarHeader() {
   const { state, dispatch } = useAppContext();
-  console.log(state.currentMonth);
   
   const { monthName, year } = getMonthLabel(state.currentMonth);
   return (

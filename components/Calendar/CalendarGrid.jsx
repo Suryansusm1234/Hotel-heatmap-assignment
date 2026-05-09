@@ -1,20 +1,40 @@
 import { DayCell } from './DayCell.jsx';
 import { CalendarHeader } from './CalendarHeader.jsx';
-import {generateMonthGrid,getOccupancyMap,formatDateToKey} from '../../utils/dateUtils.js';
+import {generateMonthGrid,getOccupancyMap,getUniqueRoomCount,formatDateToKey,isInRange} from '../../utils/dateUtils.js';
 import { useAppContext } from '../../context/AppContext.jsx';
+import { useDragSelection } from '../../src/hooks/useDragselection.js';
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 function CalendarGrid() {
-  const { state } = useAppContext();
+  const { state,dispatch} = useAppContext(); 
+  const { dragState, selection } = state;
+  const { handleMouseDown } = useDragSelection(dispatch);
   
   const year = state.currentMonth.getFullYear();
 const month = state.currentMonth.getMonth();
 
 const grid = generateMonthGrid(year, month);
-  const occupancy = getOccupancyMap(state.bookings);
+  const roomType = state.filters.roomType;
+  const occupancy = getOccupancyMap(state.bookings, roomType);
+  const totalRooms = getUniqueRoomCount(state.bookings, roomType);
 
   const today = new Date();
+  const getIsSelected = (date) => {
+    if (dragState.isDragging && dragState.dragStart && dragState.dragCurrent) {
+      const start = dragState.dragStart < dragState.dragCurrent
+        ? dragState.dragStart
+        : dragState.dragCurrent;
+      const end = dragState.dragStart < dragState.dragCurrent
+        ? dragState.dragCurrent
+        : dragState.dragStart;
+      return isInRange(date, start, end);
+    }
+    if (selection) {
+      return isInRange(date, selection.start, selection.end);
+    }
+    return false;
+  };
 
   return (
     <div
@@ -26,7 +46,7 @@ const grid = generateMonthGrid(year, month);
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
       }}
     >
-      <CalendarHeader date={today} />
+      <CalendarHeader />
 
       {/* Weekday labels */}
       <div
@@ -81,11 +101,11 @@ const grid = generateMonthGrid(year, month);
               key={index}
               date={day.date}
               occupancyCount={occupancyCount}
+              totalRooms={totalRooms}
               isCurrentMonth={day.isCurrentMonth}
-              isSelected={false}
+              isSelected={getIsSelected(day.date)}
               isToday={isToday}
-              onMouseDown={() => {}}
-              onMouseEnter={() => {}}
+               onMouseDown={handleMouseDown}
             />
           );
         })}

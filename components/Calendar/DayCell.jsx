@@ -1,3 +1,5 @@
+import { formatDateToKey } from '../../utils/dateUtils.js';
+
 const HEATMAP = {
   0:  { bg: '#ffffff', text: '#727785' },
   1:  { bg: '#dbeafe', text: '#1e40af' },
@@ -12,15 +14,26 @@ const HEATMAP = {
   10: { bg: '#7f1d1d', text: '#ffffff' },
 };
 
-function DayCell({ date, occupancyCount, isCurrentMonth, isSelected, isToday, onMouseDown, onMouseEnter }) {
-  const colors = isCurrentMonth ? HEATMAP[occupancyCount] : null;
+function getHeatmapLevel(percentage) {
+  if (percentage === 0) return 0;
+  if (percentage <= 20) return 2;
+  if (percentage <= 40) return 4;
+  if (percentage <= 60) return 6;
+  if (percentage <= 80) return 8;
+  return 10;
+}
+
+function DayCell({ date, occupancyCount, totalRooms, isCurrentMonth, isSelected, isToday, onMouseDown }) {
+  const percentage = totalRooms > 0 ? (occupancyCount / totalRooms) * 100 : 0;
+  const level = getHeatmapLevel(percentage);
+  const colors = isCurrentMonth ? HEATMAP[level] : null;
   const bgColor = isCurrentMonth ? colors.bg : '#cfdaf2';
   const textColor = isCurrentMonth ? colors.text : '#727785';
 
   return (
     <div
       className="relative"
-      data-date={date}
+      data-date={formatDateToKey(date)}
       style={{
         minHeight: '100px',
         backgroundColor: bgColor,
@@ -32,8 +45,7 @@ function DayCell({ date, occupancyCount, isCurrentMonth, isSelected, isToday, on
         cursor: 'pointer',
         opacity: isCurrentMonth ? 1 : 0.6,
       }}
-      onMouseDown={onMouseDown}
-      onMouseEnter={onMouseEnter}
+      onMouseDown={()=>onMouseDown(date)}
     >
       {/* Date number */}
       <div className="flex items-center gap-1">
@@ -71,7 +83,7 @@ function DayCell({ date, occupancyCount, isCurrentMonth, isSelected, isToday, on
             color: colors.text,
           }}
         >
-          {occupancyCount} Rooms
+          {occupancyCount}/{totalRooms} Rooms
         </div>
       )}
 
