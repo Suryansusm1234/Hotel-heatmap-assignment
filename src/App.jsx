@@ -1,3 +1,6 @@
+import { useState, useEffect } from 'react';
+import { useAppContext } from '../context/AppContext';
+import SkeletonScreen from '../components/UI/SkeletonScreen';
 import Navbar from '../components/navbar.jsx';
 import StatsStrip from '../components/StatsStrip.jsx';
 import { CalendarGrid } from '../components/Calendar/CalendarGrid.jsx';
@@ -5,6 +8,18 @@ import { BookingPanel } from '../components/BookingPanel/BookingPanel.jsx';
 import AllTransactions from '../components/Alltransaction/alltransactions.jsx'
 
 const App = () => {
+  const { state } = useAppContext();
+  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMinTimeElapsed(true), 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const isLoading = state.loadingState !== 'success' || !minTimeElapsed;
+
+  if (isLoading) return <SkeletonScreen />;
+
   return (
     <>
       <Navbar />
